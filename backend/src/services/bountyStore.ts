@@ -57,6 +57,42 @@ export type BountyTransitionType =
   | "extend_deadline";
 
 /**
+ * Metrics for a specific maintainer.
+ */
+export interface MaintainerMetrics {
+  totalBounties: number;
+  openCount: number;
+  reservedCount: number;
+  submittedCount: number;
+  releasedCount: number;
+  refundedCount: number;
+  disputedCount: number;
+  expiredCount: number;
+  totalFunded: number;
+  totalReleased: number;
+  averageRewardAmount: number;
+}
+
+/**
+ * Global platform metrics.
+ */
+export interface GlobalMetrics {
+  totalBounties: number;
+  openCount: number;
+  reservedCount: number;
+  submittedCount: number;
+  releasedCount: number;
+  refundedCount: number;
+  disputedCount: number;
+  expiredCount: number;
+  uniqueMaintainers: number;
+  uniqueContributors: number;
+  totalValueLocked: number;
+  totalReleased: number;
+  protocolFeesCollected: number;
+}
+
+/**
  * Represents a historical event in the lifecycle of a bounty.
  */
 export interface BountyEvent {
@@ -1322,6 +1358,94 @@ export function getBountyEvents(bountyId: string): BountyEvent[] {
 
 const GLOBAL_METRICS_CACHE_KEY = "stats:global";
 const GLOBAL_METRICS_TTL_SECONDS = 30;
+
+/**
+ * Get metrics for a specific maintainer.
+ */
+export function getMaintainerMetrics(maintainer: string): MaintainerMetrics {
+  ensureStore();
+  const records = readStore();
+  const maintainerBounties = records.filter((b) => b.maintainer === maintainer);
+
+  const totalBounties = maintainerBounties.length;
+  const openCount = maintainerBounties.filter((b) => b.status === "open").length;
+  const reservedCount = maintainerBounties.filter((b) => b.status === "reserved").length;
+  const submittedCount = maintainerBounties.filter((b) => b.status === "submitted").length;
+  const releasedCount = maintainerBounties.filter((b) => b.status === "released").length;
+  const refundedCount = maintainerBounties.filter((b) => b.status === "refunded").length;
+  const disputedCount = maintainerBounties.filter((b) => b.status === "disputed").length;
+  const expiredCount = maintainerBounties.filter((b) => b.status === "expired").length;
+
+  const totalFunded = maintainerBounties.reduce((sum, b) => sum + b.amount, 0);
+  const totalReleased = maintainerBounties
+    .filter((b) => b.status === "released")
+    .reduce((sum, b) => sum + b.amount, 0);
+  const averageRewardAmount = totalBounties > 0 ? totalFunded / totalBounties : 0;
+
+  return {
+    totalBounties,
+    openCount,
+    reservedCount,
+    submittedCount,
+    releasedCount,
+    refundedCount,
+    disputedCount,
+    expiredCount,
+    totalFunded,
+    totalReleased,
+    averageRewardAmount,
+  };
+}
+
+/**
+ * Get global system metrics.
+ */
+export function getGlobalMetrics(): GlobalMetrics {
+  ensureStore();
+  const records = readStore();
+
+  const totalBounties = records.length;
+  const openCount = records.filter((b) => b.status === "open").length;
+  const reservedCount = records.filter((b) => b.status === "reserved").length;
+  const submittedCount = records.filter((b) => b.status === "submitted").length;
+  const releasedCount = records.filter((b) => b.status === "released").length;
+  const refundedCount = records.filter((b) => b.status === "refunded").length;
+  const disputedCount = records.filter((b) => b.status === "disputed").length;
+  const expiredCount = records.filter((b) => b.status === "expired").length;
+
+  const uniqueMaintainers = new Set(records.map((b) => b.maintainer)).size;
+  const uniqueContributors = new Set(
+    records.filter((b) => b.contributor).map((b) => b.contributor),
+  ).size;
+
+  const totalValueLocked = records
+    .filter((b) => ["open", "reserved", "submitted", "disputed"].includes(b.status))
+    .reduce((sum, b) => sum + b.amount, 0);
+
+  const totalReleased = records
+    .filter((b) => b.status === "released")
+    .reduce((sum, b) => sum + b.amount, 0);
+
+  const protocolFeesCollected = records
+    .filter((b) => b.status === "released" && b.protocolFee !== undefined)
+    .reduce((sum, b) => sum + (b.protocolFee || 0), 0);
+
+  return {
+    totalBounties,
+    openCount,
+    reservedCount,
+    submittedCount,
+    releasedCount,
+    refundedCount,
+    disputedCount,
+    expiredCount,
+    uniqueMaintainers,
+    uniqueContributors,
+    totalValueLocked,
+    totalReleased,
+    protocolFeesCollected,
+  };
+}
 
 /**
  * Cache-backed variant of {@link getGlobalMetrics} with a 30-second TTL.
