@@ -748,7 +748,11 @@ app.post(
 
 app.get('/api/open-issues', async (_req: Request, res: Response) => {
   try {
-
+    const issues = await listOpenIssues();
+    res.setHeader('Cache-Control', 'max-age=600');
+    res.json({ data: issues });
+  } catch (error) {
+    sendError(res, _req, error);
   }
 });
 
@@ -882,3 +886,5 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   }
   next(err);
 });
+
+export { app };
