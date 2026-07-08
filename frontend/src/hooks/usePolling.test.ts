@@ -87,7 +87,7 @@ describe('usePolling', () => {
 
   it('should pause polling when the browser tab is not visible', () => {
     const fetchFn = vi.fn();
-    const { unmount } = renderHook(() => usePolling(fetchFn, 5000));
+    renderHook(() => usePolling(fetchFn, 5000));
 
     // First interval works
     vi.advanceTimersByTime(5000);
@@ -118,12 +118,12 @@ describe('usePolling', () => {
 
   it('should stop polling on component unmount', () => {
     const fetchFn = vi.fn();
-    const { unmount } = renderHook(() => usePolling(fetchFn, 5000));
+    const { unmount: stopPolling } = renderHook(() => usePolling(fetchFn, 5000));
 
     vi.advanceTimersByTime(5000);
     expect(fetchFn).toHaveBeenCalledTimes(1);
 
-    unmount();
+    stopPolling();
 
     vi.advanceTimersByTime(10000);
     expect(fetchFn).toHaveBeenCalledTimes(1);

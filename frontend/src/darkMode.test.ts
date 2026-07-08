@@ -165,7 +165,7 @@ describe('Dark Mode', () => {
         } else {
           document.documentElement.setAttribute('data-theme', 'light');
         }
-      } catch (e) {
+      } catch {
         document.documentElement.setAttribute('data-theme', 'light');
       }
       
@@ -182,7 +182,7 @@ describe('Dark Mode', () => {
 
       try {
         localStorage.setItem(DARK_MODE_KEY, 'dark');
-      } catch (e) {
+      } catch {
         // Expected to fail
       }
       

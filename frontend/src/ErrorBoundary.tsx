@@ -26,7 +26,6 @@ export default class ErrorBoundary extends React.Component<Props, State> {
       logError(this.props.componentName ?? "Unknown", error);
     } catch (e) {
       // swallow logging errors
-      // eslint-disable-next-line no-console
       console.error("ErrorBoundary logging failed", e);
     }
   }
@@ -55,6 +54,6 @@ export default class ErrorBoundary extends React.Component<Props, State> {
       );
     }
 
-    return this.props.children as any;
+    return this.props.children;
   }
 }

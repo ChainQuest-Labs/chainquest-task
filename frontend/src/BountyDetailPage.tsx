@@ -1,5 +1,5 @@
-import { ReactNode, useState, useCallback, useEffect, useRef } from "react";
-import { ArrowUpRight, Check, Clock, Copy, Share2, Printer } from "lucide-react";
+import { ReactNode, useState, useEffect, useRef } from "react";
+import { ArrowUpRight, Clock, Printer } from "lucide-react";
 import { Bounty, BountyEvent, BountyStatus } from "./types";
 import BountyCountdown from "./BountyCountdown";
 import UsdAmount from "./UsdAmount";
@@ -131,24 +131,6 @@ export default function BountyDetailPage({
 
   function handlePrint() {
     window.print();
-  }
-
-  function handleShare() {
-    if (!bounty) return;
-    const permalink = `${window.location.origin}/bounties/${encodeURIComponent(bounty.id)}`;
-    navigator.clipboard.writeText(permalink).then(() => {
-      // Show brief confirmation
-      const button = document.querySelector('[aria-label="Share bounty"]') as HTMLButtonElement;
-      if (button) {
-        const originalText = button.innerHTML;
-        button.innerHTML = `<Share2 size={16} />Copied!`;
-        setTimeout(() => {
-          button.innerHTML = originalText;
-        }, 2000);
-      }
-    }).catch((err) => {
-      console.error("Failed to copy URL:", err);
-    });
   }
 
   return (
@@ -314,7 +296,7 @@ export default function BountyDetailPage({
 
             {bounty.labels.length > 0 && (
               <div className="chip-row chip-row--spaced">
-                {bounty.labels.map((label: any) => (
+                {bounty.labels.map((label: { name: string }) => (
                   <span className="chip" key={label.name}>
   {label.name}
 </span>

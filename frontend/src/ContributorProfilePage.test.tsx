@@ -72,8 +72,7 @@ const mockLeaderboard = [
 beforeEach(() => {
   window.localStorage.clear();
   vi.mocked(listBounties).mockResolvedValue(mockBounties);
-  const globalAny: any = global;
-  globalAny.fetch = vi.fn((url: string) => {
+  (global as { fetch: unknown }).fetch = vi.fn((url: string) => {
     if (url.includes("/api/bounties")) {
       return Promise.resolve({ ok: true, json: () => Promise.resolve({ data: mockBounties }) });
     }

@@ -15,7 +15,13 @@ async function fetchContributorBounties(address: string): Promise<Bounty[]> {
   return body.data ?? [];
 }
 
-async function fetchLeaderboard(): Promise<any[]> {
+interface LeaderboardEntry {
+  address: string;
+  totalXlm: number;
+  bountiesCompleted: number;
+}
+
+async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
   const res = await fetch(`/api/leaderboard`);
   if (!res.ok) return [];
   const body = await res.json();
@@ -31,7 +37,7 @@ export default function ContributorProfilePage({
 }) {
   const [bounties, setBounties] = useState<Bounty[]>([]);
   const [allBounties, setAllBounties] = useState<Bounty[]>([]);
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -150,7 +156,7 @@ export default function ContributorProfilePage({
           <p>No leaderboard data.</p>
         ) : (
           <ol>
-            {leaderboard.slice(0, 5).map((entry: any) => (
+            {leaderboard.slice(0, 5).map((entry) => (
               <li key={entry.address}>{entry.address} — {entry.totalXlm} XLM</li>
             ))}
           </ol>

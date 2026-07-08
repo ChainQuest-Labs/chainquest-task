@@ -6,10 +6,10 @@ import MaintainerAnalyticsPage from "./MaintainerAnalyticsPage";
 import type { Bounty, MaintainerMetrics } from "./types";
 
 vi.mock("recharts", async () => {
-  const original = await vi.importActual<any>("recharts");
+  const original = await vi.importActual<Record<string, unknown>>("recharts");
   return {
     ...original,
-    ResponsiveContainer: ({ children }: any) => (
+    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
       <div style={{ width: 500, height: 260 }}>{children}</div>
     ),
   };
