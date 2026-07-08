@@ -178,16 +178,13 @@ export default function GitHubIssuePreviewCard({ repo, issueNumber }: Props) {
 
   if (error) {
     return (
-      <CardShell href={href}>
+      <CardShell disabled>
         <div className="github-issue-card__top">
           <div className="github-issue-card__heading">
             <FolderGit2 size={16} />
             <span className="github-issue-card__repo">{normalizedRepo}</span>
             <span className="github-issue-card__number">#{issueNumber}</span>
           </div>
-          <span className="github-issue-card__cta">
-            View on GitHub <ArrowUpRight size={16} />
-          </span>
         </div>
         <div className="github-issue-card__error" role="alert">
           <p>Could not load issue details from GitHub.</p>

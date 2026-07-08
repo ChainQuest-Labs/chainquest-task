@@ -750,7 +750,11 @@ function App() {
             <h1>ChainQuest Task Marketplace</h1>
           </div>
           <div className="header-actions">
-            <button className="theme-toggle" onClick={toggleDark}>
+            <button 
+              className="theme-toggle" 
+              onClick={toggleDark}
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            >
               {dark ? <Sun size={20} /> : <Moon size={20} />}
             </button>
           </div>
